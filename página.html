@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Clientes</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .registro-container {
+            background: #ffffff;
+            padding: 30px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .campo {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        input:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .mensaje {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="registro-container">
+    <h2>Registro de Cliente</h2>
+    <form id="formularioRegistro">
+        <div class="campo">
+            <label for="nombre">Nombre completo *</label>
+            <input type="text" id="nombre" required placeholder="Ej: Juan Pérez">
+        </div>
+
+        <div class="campo">
+            <label for="correo">Correo electrónico *</label>
+            <input type="email" id="correo" required placeholder="ejemplo@correo.com">
+        </div>
+
+        <div class="campo">
+            <label for="telefono">Teléfono *</label>
+            <input type="tel" id="telefono" required placeholder="Ej: 0412-1234567">
+        </div>
+
+        <div class="campo">
+            <label for="password">Contraseña *</label>
+            <input type="password" id="password" required minlength="6" placeholder="Mínimo 6 caracteres">
+        </div>
+
+        <button type="submit">Registrarse</button>
+    </form>
+    <div id="mensaje" class="mensaje"></div>
+</div>
+
+<script>
+    // Esto es solo una simulación en el navegador (aún no guarda en base de datos real)
+    document.getElementById('formularioRegistro').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const nombre = document.getElementById('nombre').value;
+        const correo = document.getElementById('correo').value;
+        const telefono = document.getElementById('telefono').value;
+        const password = document.getElementById('password').value;
+
+        // Aquí luego conectaremos Firebase/Supabase para guardar de verdad
+
+        // Mostrar mensaje de éxito
+        document.getElementById('mensaje').textContent = '¡Cliente registrado con éxito! (Simulación)';
+        document.getElementById('formularioRegistro').reset();
+    });
+</script>
+
+</body>
+</html>
