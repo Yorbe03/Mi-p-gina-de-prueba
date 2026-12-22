@@ -4,89 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro de Clientes</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-        .container { background: #fff; padding: 30px 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h2 { text-align: center; color: #333; margin-bottom: 20px; }
-        .campo { margin-bottom: 15px; }
-        label { display: block; font-weight: bold; color: #555; margin-bottom: 5px; font-size: 14px; }
-        input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
-        button { width: 100%; padding: 14px; background: #4CAF50; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        button:disabled { background: #ccc; cursor: not-allowed; }
-        .mensaje { text-align: center; margin-top: 15px; color: #4CAF50; font-weight: bold; }
-        .error { color: #d32f2f !important; }
-    </style>
 </head>
 <body>
-<div class="container">
     <h2>Registro de Cliente</h2>
     <form id="formularioRegistro">
-        <div class="campo">
-            <label>Nombre completo *</label>
-            <input type="text" id="nombre" required placeholder="Ej: Juan Pérez">
-        </div>
-        <div class="campo">
-            <label>Correo electrónico *</label>
-            <input type="email" id="correo" required placeholder="ejemplo@correo.com">
-        </div>
-        <div class="campo">
-            <label>Teléfono *</label>
-            <input type="tel" id="telefono" required placeholder="Ej: 0412-1234567">
-        </div>
-        <div class="campo">
-            <label>Contraseña *</label>
-            <input type="password" id="password" required minlength="6" placeholder="Mínimo 6 caracteres">
-        </div>
+        <input type="text" id="nombre" placeholder="Nombre completo" required><br><br>
+        <input type="email" id="correo" placeholder="Correo electrónico" required><br><br>
+        <input type="tel" id="telefono" placeholder="Teléfono" required><br><br>
+        <input type="password" id="password" placeholder="Contraseña (mín 6)" required><br><br>
         <button type="submit" id="btnRegistrar">Registrarse</button>
     </form>
-    <div id="mensaje" class="mensaje"></div>
-</div>
+    <p id="mensaje"></p>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-    const supabaseUrl = 'https://sszsrrdunrlygcctntzc.supabase.co';
-    const supabaseKey = 'sb_publishable_2Gxk2Ls545sw5IyZ65yWzQ_qICuilcw';
-    const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabaseUrl = 'https://sszsrrdunrlygcctntzc.supabase.co';
+        const supabaseKey = 'sb_publishable_2Gxk2Ls545sw5IyZ65yWzQ_qICuilcw';
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-    const form = document.getElementById('formularioRegistro');
-    const mensaje = document.getElementById('mensaje');
-    const btn = document.getElementById('btnRegistrar');
+        document.getElementById('formularioRegistro').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnRegistrar');
+            const mensaje = document.getElementById('mensaje');
+            btn.disabled = true;
+            btn.textContent = 'Registrando...';
 
-    form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        btn.disabled = true;
-        btn.textContent = 'Registrando...';
-        mensaje.textContent = '';
-        mensaje.classList.remove('error');
-
-        const nombre = document.getElementById('nombre').value;
-        const correo = document.getElementById('correo').value;
-        const telefono = document.getElementById('telefono').value;
-        const password = document.getElementById('password').value;
-
-        try {
             const { error } = await supabase.auth.signUp({
-                email: correo,
-                password: password,
-                options: { data: { nombre: nombre, telefono: telefono } }
+                email: document.getElementById('correo').value,
+                password: document.getElementById('password').value,
+                options: { data: {
+                    nombre: document.getElementById('nombre').value,
+                    telefono: document.getElementById('telefono').value
+                }}
             });
 
             if (error) {
                 mensaje.textContent = 'Error: ' + error.message;
-                mensaje.classList.add('error');
+                mensaje.style.color = 'red';
             } else {
-                mensaje.textContent = '¡Cliente registrado con éxito!';
-                form.reset();
+                mensaje.textContent = '¡Registrado con éxito!';
+                mensaje.style.color = 'green';
+                e.target.reset();
             }
-        } catch (err) {
-            mensaje.textContent = 'Error de conexión: ' + err.message;
-            mensaje.classList.add('error');
-        }
-
-        btn.disabled = false;
-        btn.textContent = 'Registrarse';
-    });
-</script>
+            btn.disabled = false;
+            btn.textContent = 'Registrarse';
+        });
+    </script>
 </body>
-</html>
+</html> 
