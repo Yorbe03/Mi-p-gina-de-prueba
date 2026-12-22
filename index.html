@@ -14,38 +14,75 @@
         <input type="password" id="password" placeholder="Contraseña (mín 6)" required><br><br>
         <button type="submit" id="btnRegistrar">Registrarse</button>
     </form>
-    <p id="mensaje"></p>
+    
+    <!-- Aquí se mostrará el mensaje de estado -->
+    <p id="mensaje" style="font-weight:bold; font-size:18px;"></p>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
+        const mensaje = document.getElementById('mensaje');
+        
+        // 1. Verificamos si Supabase cargó desde el CDN
+        if (typeof supabase === 'undefined') {
+            mensaje.textContent = "❌ ERROR: No cargó el script de Supabase (posible bloqueo de red)";
+            mensaje.style.color = "red";
+        } else {
+            mensaje.textContent = "✅ Script de Supabase cargado. Listo para conectar.";
+            mensaje.style.color = "green";
+        }
+
+        // 2. Configuración de conexión (usando supabaseClient para evitar conflicto de nombres)
         const supabaseUrl = 'https://sszsrrdunrlygcctntzc.supabase.co';
         const supabaseKey = 'sb_publishable_2Gxk2Ls545sw5IyZ65yWzQ_qICuilcw';
-        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+        let supabaseClient;
+        
+        try {
+            supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+        } catch (err) {
+            mensaje.textContent = "❌ Error al crear cliente Supabase: " + err.message;
+            mensaje.style.color = "red";
+        }
 
+        // 3. Evento del botón al enviar el formulario
         document.getElementById('formularioRegistro').addEventListener('submit', async function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnRegistrar');
-            const mensaje = document.getElementById('mensaje');
             btn.disabled = true;
             btn.textContent = 'Registrando...';
+            mensaje.textContent = "⏳ Enviando datos a Supabase...";
+            mensaje.style.color = "blue";
 
-            const { error } = await supabase.auth.signUp({
-                email: document.getElementById('correo').value,
-                password: document.getElementById('password').value,
-                options: { data: {
-                    nombre: document.getElementById('nombre').value,
-                    telefono: document.getElementById('telefono').value
-                }}
-            });
-
-            if (error) {
-                mensaje.textContent = 'Error: ' + error.message;
-                mensaje.style.color = 'red';
-            } else {
-                mensaje.textContent = '¡Registrado con éxito!';
-                mensaje.style.color = 'green';
-                e.target.reset();
+            if (!supabaseClient) {
+                mensaje.textContent = "❌ No hay conexión a Supabase configurada.";
+                mensaje.style.color = "red";
+                btn.disabled = false;
+                btn.textContent = 'Registrarse';
+                return;
             }
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email: document.getElementById('correo').value,
+                    password: document.getElementById('password').value,
+                    options: { data: {
+                        nombre: document.getElementById('nombre').value,
+                        telefono: document.getElementById('telefono').value
+                    }}
+                });
+
+                if (error) {
+                    mensaje.textContent = "❌ Error de Supabase: " + error.message;
+                    mensaje.style.color = "red";
+                } else {
+                    mensaje.textContent = "✅ ¡Registro exitoso! Revisa Supabase.";
+                    mensaje.style.color = "green";
+                    e.target.reset();
+                }
+            } catch (err) {
+                mensaje.textContent = "❌ Error inesperado: " + err.message;
+                mensaje.style.color = "red";
+            }
+
             btn.disabled = false;
             btn.textContent = 'Registrarse';
         });
